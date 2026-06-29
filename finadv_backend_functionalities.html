@@ -1,0 +1,321 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans,system-ui,sans-serif);color:var(--text-primary)}
+.root{padding:1rem 0;display:flex;flex-direction:column;gap:14px}
+.section-label{font-size:10px;font-weight:500;color:var(--text-muted);letter-spacing:.08em;text-transform:uppercase}
+.layers-nav{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.layer-tab{background:var(--surface-1);border:0.5px solid var(--border);border-radius:10px;padding:10px 8px;cursor:pointer;text-align:center;transition:all .15s}
+.layer-tab:hover{background:var(--surface-2);border-color:var(--border-strong)}
+.layer-tab.active{background:var(--surface-2)}
+.layer-tab i{font-size:20px;display:block;margin-bottom:5px}
+.layer-tab span{font-size:11px;font-weight:500;color:var(--text-secondary)}
+.layer-tab.active span{font-weight:500}
+.t-blue i{color:#378add} .t-blue.active{border:1.5px solid #378add}
+.t-teal i{color:#1d9e75} .t-teal.active{border:1.5px solid #1d9e75}
+.t-amber i{color:#ba7517} .t-amber.active{border:1.5px solid #ba7517}
+.t-purple i{color:#7f77dd} .t-purple.active{border:1.5px solid #7f77dd}
+.detail-card{background:var(--surface-2);border:0.5px solid var(--border);border-radius:12px;padding:16px 18px}
+.sub-tabs{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+.sub-tab{background:var(--surface-1);border:0.5px solid var(--border);border-radius:20px;padding:5px 12px;font-size:11px;font-weight:500;color:var(--text-secondary);cursor:pointer}
+.sub-tab.active{background:var(--surface-0);color:var(--text-primary);border-color:var(--border-strong)}
+.content-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.item-card{background:var(--surface-1);border-radius:8px;padding:10px 12px}
+.item-tag{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:500;border-radius:4px;padding:2px 7px;margin-bottom:5px}
+.tag-get{background:#e6f1fb;color:#0c447c}
+.tag-post{background:#eaf3de;color:#27500a}
+.tag-put{background:#faeeda;color:#633806}
+.tag-del{background:#fcebeb;color:#791f1f}
+.tag-model{background:#eeedfe;color:#3c3489}
+.tag-service{background:#e1f5ee;color:#085041}
+.tag-ml{background:#faeeda;color:#854f0b}
+.item-name{font-size:12px;font-weight:500;color:var(--text-primary);margin-bottom:3px}
+.item-desc{font-size:11px;color:var(--text-secondary);line-height:1.5}
+.schema-block{background:var(--surface-0);border-radius:6px;padding:8px 10px;font-size:11px;font-family:var(--font-mono,monospace);color:var(--text-secondary);margin-top:6px;line-height:1.6}
+.hl{color:#639922;font-weight:500}
+.stack-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.stack-chip{display:inline-flex;align-items:center;gap:4px;font-size:11px;border-radius:6px;padding:3px 9px;font-weight:500}
+.ch-blue{background:#e6f1fb;color:#0c447c}
+.ch-green{background:#eaf3de;color:#27500a}
+.ch-amber{background:#faeeda;color:#633806}
+.ch-purple{background:#eeedfe;color:#3c3489}
+.ch-teal{background:#e1f5ee;color:#085041}
+</style>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+
+<h2 class="sr-only">FinAdv AI backend functionalities — interactive layer-by-layer breakdown</h2>
+
+<div class="root">
+  <div class="section-label">Backend — architecture layers</div>
+
+  <div class="layers-nav">
+    <div class="layer-tab t-blue active" data-layer="0"><i class="ti ti-api" aria-hidden="true"></i><span>REST API layer</span></div>
+    <div class="layer-tab t-teal" data-layer="1"><i class="ti ti-database" aria-hidden="true"></i><span>Data models</span></div>
+    <div class="layer-tab t-amber" data-layer="2"><i class="ti ti-brain" aria-hidden="true"></i><span>AI / ML layer</span></div>
+    <div class="layer-tab t-purple" data-layer="3"><i class="ti ti-shield-lock" aria-hidden="true"></i><span>Auth and infra</span></div>
+  </div>
+
+  <div class="detail-card" id="backendDetail"></div>
+</div>
+
+<script>
+const layers = [
+  {
+    label:"REST API layer",
+    subtitle:"FastAPI endpoints — what the frontend calls",
+    subTabs:["Auth routes","Expense routes","Analytics routes","Budget and goals routes","AI chat routes"],
+    contents:[
+      [
+        {tag:"POST",tagCls:"tag-post",name:"POST /api/auth/register",desc:"Create student account with name, email, password, monthly income. Returns JWT token."},
+        {tag:"POST",tagCls:"tag-post",name:"POST /api/auth/login",desc:"Email + password login. Returns access token (1h) and refresh token (7d)."},
+        {tag:"POST",tagCls:"tag-post",name:"POST /api/auth/refresh",desc:"Swap expired access token using refresh token. Keeps user logged in."},
+        {tag:"GET",tagCls:"tag-get",name:"GET /api/auth/profile",desc:"Fetch authenticated user's profile — name, avatar, income, joined date."},
+        {tag:"PUT",tagCls:"tag-put",name:"PUT /api/auth/profile",desc:"Update name, income, profile picture. Triggers budget recalculation."},
+        {tag:"POST",tagCls:"tag-post",name:"POST /api/auth/logout",desc:"Invalidate current session tokens on server side."}
+      ],
+      [
+        {tag:"GET",tagCls:"tag-get",name:"GET /api/expenses",desc:"Paginated list with filters: category, date_from, date_to, search, amount_min, amount_max."},
+        {tag:"POST",tagCls:"tag-post",name:"POST /api/expenses",desc:"Add expense: amount, merchant, category, date, note, is_recurring. Returns created object."},
+        {tag:"PUT",tagCls:"tag-put",name:"PUT /api/expenses/:id",desc:"Update any field of an existing expense entry. Partial update supported."},
+        {tag:"DELETE",tagCls:"tag-del",name:"DELETE /api/expenses/:id",desc:"Soft delete (sets deleted_at). Excluded from future summaries but data preserved."},
+        {tag:"POST",tagCls:"tag-post",name:"POST /api/expenses/ocr",desc:"Upload receipt image → run Tesseract OCR → return extracted amount, merchant, date."},
+        {tag:"GET",tagCls:"tag-get",name:"GET /api/expenses/summary",desc:"Returns total spent, category breakdown, and top merchants for a given month."}
+      ],
+      [
+        {tag:"GET",tagCls:"tag-get",name:"GET /api/analytics/trend",desc:"Month-by-month total spending for the last N months. Supports ?months=3|6|12."},
+        {tag:"GET",tagCls:"tag-get",name:"GET /api/analytics/weekly",desc:"Day-of-week spending averages across the selected date range."},
+        {tag:"GET",tagCls:"tag-get",name:"GET /api/analytics/heatmap",desc:"Returns a 365-day object keyed by date with spending totals — feeds the calendar heatmap."},
+        {tag:"GET",tagCls:"tag-get",name:"GET /api/analytics/categories",desc:"Category-wise totals with percentage and trend vs last month for each."},
+        {tag:"GET",tagCls:"tag-get",name:"GET /api/analytics/merchants",desc:"Top 10 merchants ranked by total spend, with visit count and last-seen date."},
+        {tag:"GET",tagCls:"tag-get",name:"GET /api/analytics/forecast",desc:"ML-powered projection: predicted spend by month-end based on current pace."}
+      ],
+      [
+        {tag:"GET",tagCls:"tag-get",name:"GET /api/budget",desc:"Current month's budget plan — income, category limits, amount used, overspend flags."},
+        {tag:"POST",tagCls:"tag-post",name:"POST /api/budget",desc:"Create or overwrite month's budget with user-defined category limits."},
+        {tag:"POST",tagCls:"tag-post",name:"POST /api/budget/generate",desc:"AI generates a recommended budget based on income and last 3 months of history."},
+        {tag:"GET",tagCls:"tag-get",name:"GET /api/goals",desc:"List all savings goals with progress, target, deadline, and status."},
+        {tag:"POST",tagCls:"tag-post",name:"POST /api/goals",desc:"Create goal: name, target_amount, deadline. AI calculates required monthly savings."},
+        {tag:"PUT",tagCls:"tag-put",name:"PUT /api/goals/:id",desc:"Update goal amount, deadline, or mark as completed."}
+      ],
+      [
+        {tag:"POST",tagCls:"tag-post",name:"POST /api/chat",desc:"Send user message → RAG retrieval from user's data → LLM response. Returns streamed text via SSE."},
+        {tag:"GET",tagCls:"tag-get",name:"GET /api/chat/history",desc:"List of past conversation sessions with date and first message preview."},
+        {tag:"GET",tagCls:"tag-get",name:"GET /api/chat/:session_id",desc:"Full message history for a specific chat session."},
+        {tag:"POST",tagCls:"tag-post",name:"POST /api/chat/feedback",desc:"Thumbs up/down on a bot reply. Used to fine-tune responses over time."},
+        {tag:"GET",tagCls:"tag-get",name:"GET /api/insights",desc:"Proactive AI-generated insights: overspend alerts, saving opportunities, pattern flags."},
+        {tag:"POST",tagCls:"tag-post",name:"POST /api/chat/action",desc:"Execute an action suggested by the bot — e.g. 'create this goal' inline from chat."}
+      ]
+    ],
+    stack:["FastAPI (Python)","Pydantic schemas","JWT auth middleware","CORS, rate limiting","SSE for streaming","Uvicorn server"]
+  },
+  {
+    label:"Data models",
+    subtitle:"PostgreSQL schema — what gets stored and how it relates",
+    subTabs:["User","Expense","Budget","Goal","Chat"],
+    contents:[
+      [{tag:"Model",tagCls:"tag-model",name:"users table",desc:"Core user record. income and currency default to ₹.",schema:`<span class="hl">id</span>          UUID PRIMARY KEY
+<span class="hl">name</span>        VARCHAR(100)
+<span class="hl">email</span>       VARCHAR UNIQUE
+<span class="hl">password_hash</span> VARCHAR
+<span class="hl">monthly_income</span> DECIMAL(10,2)
+<span class="hl">currency</span>    VARCHAR(3) DEFAULT 'INR'
+<span class="hl">avatar_url</span>  VARCHAR
+<span class="hl">created_at</span>  TIMESTAMP`},
+       {tag:"Model",tagCls:"tag-model",name:"sessions table",desc:"Refresh token store; one per device.",schema:`<span class="hl">id</span>           UUID PRIMARY KEY
+<span class="hl">user_id</span>      UUID FK → users
+<span class="hl">refresh_token</span> VARCHAR UNIQUE
+<span class="hl">device_info</span>  VARCHAR
+<span class="hl">expires_at</span>   TIMESTAMP
+<span class="hl">created_at</span>   TIMESTAMP`}],
+      [{tag:"Model",tagCls:"tag-model",name:"expenses table",desc:"Every expense logged by the user.",schema:`<span class="hl">id</span>           UUID PRIMARY KEY
+<span class="hl">user_id</span>      UUID FK → users
+<span class="hl">amount</span>       DECIMAL(10,2)
+<span class="hl">merchant</span>     VARCHAR(200)
+<span class="hl">category</span>     ENUM(food, travel,
+               education, shopping, other)
+<span class="hl">date</span>         DATE
+<span class="hl">note</span>         TEXT
+<span class="hl">is_recurring</span> BOOLEAN DEFAULT false
+<span class="hl">receipt_url</span>  VARCHAR
+<span class="hl">deleted_at</span>   TIMESTAMP (soft delete)`},
+       {tag:"Service",tagCls:"tag-service",name:"Category classifier",desc:"ML service auto-predicts category from merchant name. Stored in predicted_category; user can override.",schema:`<span class="hl">predicted_category</span> ENUM
+<span class="hl">prediction_confidence</span> FLOAT
+<span class="hl">user_corrected</span> BOOLEAN`}],
+      [{tag:"Model",tagCls:"tag-model",name:"budgets table",desc:"One record per user per month.",schema:`<span class="hl">id</span>          UUID PRIMARY KEY
+<span class="hl">user_id</span>     UUID FK → users
+<span class="hl">month</span>       DATE (first of month)
+<span class="hl">total_limit</span> DECIMAL(10,2)
+<span class="hl">food_limit</span>  DECIMAL(10,2)
+<span class="hl">travel_limit</span> DECIMAL(10,2)
+<span class="hl">edu_limit</span>   DECIMAL(10,2)
+<span class="hl">shop_limit</span>  DECIMAL(10,2)
+<span class="hl">ai_generated</span> BOOLEAN
+<span class="hl">created_at</span>  TIMESTAMP`},
+       {tag:"Service",tagCls:"tag-service",name:"Budget service",desc:"Computes remaining_balance, overspend_categories, and predicted_surplus by joining budgets with aggregated expenses."}],
+      [{tag:"Model",tagCls:"tag-model",name:"goals table",desc:"Savings goals with computed progress.",schema:`<span class="hl">id</span>               UUID PRIMARY KEY
+<span class="hl">user_id</span>          UUID FK → users
+<span class="hl">name</span>             VARCHAR(200)
+<span class="hl">target_amount</span>    DECIMAL(10,2)
+<span class="hl">current_saved</span>    DECIMAL(10,2)
+<span class="hl">monthly_required</span> DECIMAL (computed)
+<span class="hl">deadline</span>         DATE
+<span class="hl">status</span>           ENUM(active, completed, paused)
+<span class="hl">created_at</span>       TIMESTAMP`},
+       {tag:"Service",tagCls:"tag-service",name:"Goal calculator",desc:"On each budget save, recalculates monthly_required = (target - saved) / months_left and updates projected_completion."}],
+      [{tag:"Model",tagCls:"tag-model",name:"chat_sessions table",desc:"Groups messages into conversations.",schema:`<span class="hl">id</span>         UUID PRIMARY KEY
+<span class="hl">user_id</span>    UUID FK → users
+<span class="hl">title</span>      VARCHAR (first message preview)
+<span class="hl">created_at</span> TIMESTAMP`},
+       {tag:"Model",tagCls:"tag-model",name:"chat_messages table",desc:"Individual turns in a session.",schema:`<span class="hl">id</span>          UUID PRIMARY KEY
+<span class="hl">session_id</span>  UUID FK → chat_sessions
+<span class="hl">role</span>        ENUM(user, assistant)
+<span class="hl">content</span>     TEXT
+<span class="hl">thumbs</span>      ENUM(up, down, null)
+<span class="hl">created_at</span>  TIMESTAMP`}]
+    ],
+    stack:["PostgreSQL 15","SQLAlchemy ORM","Alembic migrations","Redis cache (summaries)","Indexes on user_id + date"]
+  },
+  {
+    label:"AI / ML layer",
+    subtitle:"The intelligence engine — classifier, RAG pipeline, and LLM",
+    subTabs:["Category ML","RAG pipeline","Budget AI","Forecast ML","Insights AI"],
+    contents:[
+      [
+        {tag:"ML",tagCls:"tag-ml",name:"Input feature",desc:"Merchant name text → lowercased, tokenized. e.g. 'Zomato Order #123' → ['zomato','order']."},
+        {tag:"ML",tagCls:"tag-ml",name:"Model: TF-IDF + Logistic Regression",desc:"Trained on 5,000 labeled merchant-category pairs. Achieves ~91% accuracy on student spending patterns."},
+        {tag:"ML",tagCls:"tag-ml",name:"Output",desc:"Predicted category + confidence score. If confidence < 0.6, show picker instead of auto-filling."},
+        {tag:"ML",tagCls:"tag-ml",name:"Retraining trigger",desc:"When user corrects a prediction, that pair is stored. Monthly retraining on correction logs improves accuracy."},
+        {tag:"Service",tagCls:"tag-service",name:"API endpoint",desc:"POST /ml/classify — called on expense creation. Returns {category, confidence} in < 80ms."},
+        {tag:"Service",tagCls:"tag-service",name:"Tech stack",desc:"scikit-learn for model, joblib for serialization, FastAPI endpoint, served as a sidecar microservice."}
+      ],
+      [
+        {tag:"Service",tagCls:"tag-service",name:"Step 1 — data preparation",desc:"At query time, fetch last 90 days of expenses, current budget, and active goals for the user."},
+        {tag:"Service",tagCls:"tag-service",name:"Step 2 — chunking",desc:"Format financial data into structured text chunks: 'In May, Arjun spent ₹3,200 on food across 28 transactions.'"},
+        {tag:"Service",tagCls:"tag-service",name:"Step 3 — embedding",desc:"Embed each chunk with text-embedding-ada-002 (OpenAI) or sentence-transformers. Stored in ChromaDB per user."},
+        {tag:"Service",tagCls:"tag-service",name:"Step 4 — retrieval",desc:"User query is embedded. Top-3 relevant chunks retrieved via cosine similarity from user's vector store."},
+        {tag:"ML",tagCls:"tag-ml",name:"Step 5 — prompt construction",desc:"System prompt + retrieved context + conversation history + user question → sent to GPT-4o / Gemini."},
+        {tag:"ML",tagCls:"tag-ml",name:"Step 6 — streaming response",desc:"LLM response streamed token-by-token via SSE to frontend. Latency: ~1.2s first token, full response ~3s."}
+      ],
+      [
+        {tag:"ML",tagCls:"tag-ml",name:"Input",desc:"User's monthly income, last 3 months category spending, and any active goals with required monthly savings."},
+        {tag:"ML",tagCls:"tag-ml",name:"Rule-based allocation",desc:"50/30/20 rule as baseline: 50% needs (food, travel, edu), 30% wants (shopping), 20% savings."},
+        {tag:"ML",tagCls:"tag-ml",name:"Personalised adjustment",desc:"Adjust baseline using user's actual average ratios. If food avg is 42%, suggest 42% not 50%."},
+        {tag:"Service",tagCls:"tag-service",name:"Goal deduction",desc:"Subtract total monthly_required across all active goals from free savings to get adjusted limits."},
+        {tag:"Service",tagCls:"tag-service",name:"Output",desc:"Returns category limits as JSON. Frontend shows as editable sliders with AI suggestion badge."},
+        {tag:"Service",tagCls:"tag-service",name:"LLM explanation",desc:"Appends a 2-sentence natural language reason: 'Your food spending is high — I've kept your limit close to your actual average.'"}
+      ],
+      [
+        {tag:"ML",tagCls:"tag-ml",name:"Model: Linear Regression",desc:"Trained on (day_of_month, category_totals) → end_of_month_total. Per-category and aggregate models."},
+        {tag:"ML",tagCls:"tag-ml",name:"Feature engineering",desc:"Features: running daily average, day-of-week spending pattern, week number in month, past 3-month same-period avg."},
+        {tag:"ML",tagCls:"tag-ml",name:"Anomaly detection",desc:"Z-score on daily spending. Flag if today's spend is > 2 std deviations above personal baseline."},
+        {tag:"Service",tagCls:"tag-service",name:"Forecast endpoint",desc:"GET /analytics/forecast returns predicted_total, remaining_budget, alert_category, days_to_empty (if overspending)."},
+        {tag:"ML",tagCls:"tag-ml",name:"Savings predictor",desc:"Given current savings rate, predict months to reach each goal. Uses Exponential Moving Average on last 6 months."},
+        {tag:"Service",tagCls:"tag-service",name:"Confidence interval",desc:"Returns low / mid / high estimates. Frontend shows 'You'll likely have ₹2,800–₹4,100 left at month-end.'"}
+      ],
+      [
+        {tag:"Service",tagCls:"tag-service",name:"Cron job: nightly",desc:"Runs at midnight. Computes 7 insight types for each active user. Stores in insights table with expiry."},
+        {tag:"ML",tagCls:"tag-ml",name:"Overspend alert",desc:"Category exceeded 80% of limit before month-end. Severity: warning (80%) or danger (100%)."},
+        {tag:"ML",tagCls:"tag-ml",name:"Unusual transaction",desc:"Single expense > 2× user's average for that category. 'You spent ₹850 on food — your usual is ₹180.'"},
+        {tag:"ML",tagCls:"tag-ml",name:"Saving opportunity",desc:"If food spend dropped 15% vs last month with no income change → 'Great job — you saved ₹480 on food!'"},
+        {tag:"Service",tagCls:"tag-service",name:"Goal milestone",desc:"Goal crosses 25%, 50%, 75%, or 100% → trigger celebration insight and optional push notification."},
+        {tag:"Service",tagCls:"tag-service",name:"Weekly summary",desc:"Every Sunday: total spent, top category, savings added, streak of days under budget. Delivered via in-app banner."}
+      ]
+    ],
+    stack:["LangChain","ChromaDB (vectors)","OpenAI / Gemini API","scikit-learn","sentence-transformers","APScheduler (cron)"]
+  },
+  {
+    label:"Auth and infra",
+    subtitle:"Security, performance, and deployment architecture",
+    subTabs:["Auth flow","Middleware","Database infra","File storage","Deployment"],
+    contents:[
+      [
+        {tag:"Service",tagCls:"tag-service",name:"JWT authentication",desc:"Access token (HS256, 1h expiry) in Authorization header. Refresh token (7d) in HttpOnly cookie."},
+        {tag:"Service",tagCls:"tag-service",name:"Password security",desc:"bcrypt with 12 salt rounds. Minimum 8 chars enforced at API level via Pydantic validator."},
+        {tag:"Service",tagCls:"tag-service",name:"Token refresh flow",desc:"Frontend intercepts 401 response, silently calls /auth/refresh, retries original request. User never sees logout."},
+        {tag:"Service",tagCls:"tag-service",name:"User isolation",desc:"Every DB query filters by user_id extracted from JWT. No cross-user data leakage possible."},
+        {tag:"Service",tagCls:"tag-service",name:"Logout / revoke",desc:"Refresh token stored in DB. Logout deletes the row — token can't be reused even if intercepted."},
+        {tag:"Service",tagCls:"tag-service",name:"Rate limiting",desc:"slowapi middleware: 100 req/min per IP for public routes, 300 req/min per user for authenticated routes."}
+      ],
+      [
+        {tag:"Service",tagCls:"tag-service",name:"Auth middleware",desc:"FastAPI Depends() injection on every protected route. Verifies JWT, attaches user_id to request state."},
+        {tag:"Service",tagCls:"tag-service",name:"CORS middleware",desc:"Allow-origin: localhost:3000 (dev) + production domain. Credentials: true for cookie-based refresh."},
+        {tag:"Service",tagCls:"tag-service",name:"Request validation",desc:"Pydantic v2 models on all request bodies. Returns structured 422 errors with field-level messages."},
+        {tag:"Service",tagCls:"tag-service",name:"Error handler",desc:"Global exception handler returns {error, message, code} JSON. Never exposes stack traces in production."},
+        {tag:"Service",tagCls:"tag-service",name:"Logging",desc:"Structured JSON logs via loguru: request method, path, user_id, latency, status code, error if any."},
+        {tag:"Service",tagCls:"tag-service",name:"Health check",desc:"GET /health returns DB ping, Redis ping, and ML service status — used by deployment health probes."}
+      ],
+      [
+        {tag:"Model",tagCls:"tag-model",name:"PostgreSQL 15",desc:"Primary store. Hosted on Supabase (free tier) or Railway. Managed backups, connection pooling via pgBouncer."},
+        {tag:"Model",tagCls:"tag-model",name:"Redis",desc:"Cache: expense summary per user per month (TTL 1 hour). Invalidated on new expense creation. Reduces DB load 70%."},
+        {tag:"Model",tagCls:"tag-model",name:"ChromaDB",desc:"Vector store for RAG. One collection per user named user_{id}_financial_data. Persisted to disk."},
+        {tag:"Model",tagCls:"tag-model",name:"DB indexes",desc:"Composite index on (user_id, date) for expenses. Index on (user_id, month) for budgets. Covers 95% of queries."},
+        {tag:"Service",tagCls:"tag-service",name:"Migrations",desc:"Alembic for schema versioning. Each feature gets its own migration file. Never manual ALTER TABLE in production."},
+        {tag:"Service",tagCls:"tag-service",name:"Connection pool",desc:"SQLAlchemy async engine with pool_size=10, max_overflow=20. Handles 200 concurrent users on free-tier VPS."}
+      ],
+      [
+        {tag:"Service",tagCls:"tag-service",name:"Receipt image upload",desc:"Frontend sends multipart/form-data. FastAPI saves to /tmp, runs Tesseract OCR, returns extracted fields, then deletes."},
+        {tag:"Service",tagCls:"tag-service",name:"Cloud storage",desc:"Processed receipts stored in Cloudinary or AWS S3 (free tier). URL saved in expenses.receipt_url."},
+        {tag:"Service",tagCls:"tag-service",name:"Avatar upload",desc:"Profile pictures resized to 128×128 on server using Pillow before upload. Saves bandwidth."},
+        {tag:"Service",tagCls:"tag-service",name:"File validation",desc:"MIME type check + max 5MB size limit. Only image/jpeg and image/png accepted for OCR receipts."},
+        {tag:"Service",tagCls:"tag-service",name:"CSV export",desc:"GET /expenses?format=csv generates file server-side with pandas, streams as attachment download."},
+        {tag:"Service",tagCls:"tag-service",name:"Signed URLs",desc:"S3 presigned URLs for receipt access. Expires in 1 hour — user can view but URL can't be shared permanently."}
+      ],
+      [
+        {tag:"Service",tagCls:"tag-service",name:"Containerisation",desc:"Dockerfile for API + Dockerfile for ML service. docker-compose.yml runs Postgres, Redis, API, ML, ChromaDB together."},
+        {tag:"Service",tagCls:"tag-service",name:"Frontend deploy",desc:"React build deployed to Vercel (free). Env vars: VITE_API_URL points to backend. Auto-deploy on git push."},
+        {tag:"Service",tagCls:"tag-service",name:"Backend deploy",desc:"FastAPI on Railway or Render (free tier). 512MB RAM sufficient for < 50 concurrent users."},
+        {tag:"Service",tagCls:"tag-service",name:"Environment config",desc:".env file: DB_URL, REDIS_URL, JWT_SECRET, OPENAI_API_KEY, CLOUDINARY credentials. Never committed to git."},
+        {tag:"Service",tagCls:"tag-service",name:"CI / CD",desc:"GitHub Actions: on push to main → run pytest → build Docker image → deploy to Railway. Full pipeline in ~3 min."},
+        {tag:"Service",tagCls:"tag-service",name:"Monitoring",desc:"UptimeRobot pings /health every 5 min. Email alert if downtime detected. Free plan sufficient for project demo."}
+      ]
+    ],
+    stack:["FastAPI","PostgreSQL","Redis","ChromaDB","Docker","Railway / Render","Vercel","GitHub Actions"]
+  }
+];
+
+const layerColors = ['t-blue','t-teal','t-amber','t-purple'];
+
+function renderLayer(li, si=0){
+  const L = layers[li];
+  const items = L.contents[si];
+  document.getElementById('backendDetail').innerHTML=`
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">
+      <div style="font-size:15px;font-weight:500">${L.label}</div>
+      <div style="font-size:12px;color:var(--text-muted)">${L.subtitle}</div>
+    </div>
+    <div class="sub-tabs" id="subTabs">
+      ${L.subTabs.map((t,i)=>`<button class="sub-tab${i===si?' active':''}" data-li="${li}" data-si="${i}">${t}</button>`).join('')}
+    </div>
+    <div class="content-grid">
+      ${items.map(it=>`
+        <div class="item-card">
+          <div class="item-tag ${it.tagCls}">${it.tag}</div>
+          <div class="item-name">${it.name}</div>
+          <div class="item-desc">${it.desc}</div>
+          ${it.schema?`<div class="schema-block">${it.schema}</div>`:''}
+        </div>
+      `).join('')}
+    </div>
+    <div class="stack-row">
+      <span style="font-size:11px;color:var(--text-muted);margin-right:2px">Stack:</span>
+      ${L.stack.map(s=>`<span class="stack-chip ch-${layerColors[li].split('-')[1]}">${s}</span>`).join('')}
+    </div>
+  `;
+  document.getElementById('subTabs').addEventListener('click',e=>{
+    const btn=e.target.closest('.sub-tab');
+    if(!btn)return;
+    renderLayer(+btn.dataset.li, +btn.dataset.si);
+    document.querySelectorAll('.layer-tab').forEach((t,i)=>t.classList.toggle('active',i===+btn.dataset.li));
+  });
+}
+
+renderLayer(0,0);
+
+document.querySelector('.layers-nav').addEventListener('click',e=>{
+  const tab=e.target.closest('[data-layer]');
+  if(!tab)return;
+  document.querySelectorAll('.layer-tab').forEach(t=>t.classList.remove('active'));
+  tab.classList.add('active');
+  renderLayer(+tab.dataset.layer,0);
+});
+</script>

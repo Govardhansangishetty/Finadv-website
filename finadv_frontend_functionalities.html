@@ -1,0 +1,159 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans,system-ui,sans-serif);color:var(--text-primary)}
+.root{display:flex;flex-direction:column;gap:0;padding:1rem 0}
+.section-label{font-size:10px;font-weight:500;color:var(--text-muted);letter-spacing:.08em;text-transform:uppercase;padding:0 0 8px}
+.pages-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:16px}
+.page-tab{background:var(--surface-1);border:0.5px solid var(--border);border-radius:10px;padding:10px 8px;cursor:pointer;text-align:center;transition:all .15s}
+.page-tab:hover{background:var(--surface-2);border-color:var(--border-strong)}
+.page-tab.active{background:var(--surface-2);border:1.5px solid #639922}
+.page-tab i{font-size:20px;display:block;margin-bottom:5px;color:var(--text-secondary)}
+.page-tab.active i{color:#639922}
+.page-tab span{font-size:11px;color:var(--text-secondary);font-weight:500}
+.page-tab.active span{color:#3b6d11}
+.detail-card{background:var(--surface-2);border:0.5px solid var(--border);border-radius:12px;padding:16px 18px}
+.detail-header{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.detail-icon{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;background:#eaf3de}
+.detail-icon i{color:#3b6d11;font-size:18px}
+.detail-title{font-size:15px;font-weight:500}
+.detail-subtitle{font-size:12px;color:var(--text-muted);margin-top:2px}
+.features-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.feature-item{background:var(--surface-1);border-radius:8px;padding:10px 12px;border-left:2.5px solid #639922}
+.feature-name{font-size:12px;font-weight:500;margin-bottom:3px;color:var(--text-primary)}
+.feature-desc{font-size:11px;color:var(--text-secondary);line-height:1.5}
+.components-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.comp-chip{display:inline-flex;align-items:center;gap:4px;background:#eaf3de;color:#27500a;border-radius:6px;padding:3px 9px;font-size:11px;font-weight:500}
+.comp-chip i{font-size:12px}
+.state-chip{background:#e1f5ee;color:#085041;border-radius:6px;padding:3px 9px;font-size:11px;font-weight:500}
+.api-chip{background:#e6f1fb;color:#0c447c;border-radius:6px;padding:3px 9px;font-size:11px}
+.pages-data{display:none}
+</style>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+
+<h2 class="sr-only">FinAdv AI frontend functionalities — interactive page-by-page breakdown</h2>
+
+<div class="root">
+  <div class="section-label">Frontend — screens and functionalities</div>
+
+  <div class="pages-grid" id="pageTabs">
+    <div class="page-tab active" data-page="0"><i class="ti ti-layout-dashboard" aria-hidden="true"></i><span>Dashboard</span></div>
+    <div class="page-tab" data-page="1"><i class="ti ti-receipt" aria-hidden="true"></i><span>Expenses</span></div>
+    <div class="page-tab" data-page="2"><i class="ti ti-chart-pie" aria-hidden="true"></i><span>Analytics</span></div>
+    <div class="page-tab" data-page="3"><i class="ti ti-wallet" aria-hidden="true"></i><span>Budget</span></div>
+    <div class="page-tab" data-page="4"><i class="ti ti-message-chatbot" aria-hidden="true"></i><span>AI Advisor</span></div>
+  </div>
+
+  <div class="detail-card" id="detailCard"></div>
+</div>
+
+<script>
+const pages = [
+  {
+    icon:"ti-layout-dashboard", title:"Dashboard", subtitle:"Central overview — the first screen after login",
+    features:[
+      {name:"KPI summary row",desc:"Monthly balance, total spent, savings, days left — updates in real time"},
+      {name:"Spending trend chart",desc:"Bar chart of last 6 months; highlight current month; 3M / 6M / 1Y toggle"},
+      {name:"Category donut chart",desc:"Food, Travel, Education, Shopping — interactive slices with tooltip %"},
+      {name:"Recent expenses list",desc:"Last 5 transactions with icon, category, date, and amount"},
+      {name:"Savings goal widget",desc:"Active goal with progress bar, amount saved, months remaining"},
+      {name:"AI insight banner",desc:"Proactive alert: 'Food spending 18% above average this month'"},
+      {name:"Quick-add button",desc:"Floating + button opens expense entry modal instantly"},
+      {name:"Budget progress bar",desc:"Sidebar shows current month used vs limit at a glance"}
+    ],
+    chips:["React + Chart.js","useState / useEffect","Axios for API calls","Responsive grid layout"],
+    apis:["GET /expenses/summary","GET /analytics/trend","GET /insights","GET /budget"]
+  },
+  {
+    icon:"ti-receipt", title:"Expense tracker", subtitle:"Add, view, edit, and filter all transactions",
+    features:[
+      {name:"Add expense modal",desc:"Amount, merchant name, date, category picker, optional note — validated form"},
+      {name:"Category auto-detection",desc:"ML model predicts category from merchant name on blur; user can override"},
+      {name:"Expense list with filters",desc:"Filter by category, date range, amount range — results update live"},
+      {name:"Search bar",desc:"Full-text search across merchant name and notes"},
+      {name:"Inline edit and delete",desc:"Swipe or hover to reveal edit / trash — confirm before delete"},
+      {name:"Recurring expense flag",desc:"Mark as recurring; auto-suggests next month entry"},
+      {name:"Receipt photo upload",desc:"Attach image; OCR auto-fills amount and merchant"},
+      {name:"CSV export",desc:"Download filtered expenses as spreadsheet for record-keeping"}
+    ],
+    chips:["Controlled form inputs","Debounced search","Image upload preview","Pagination / infinite scroll"],
+    apis:["GET /expenses","POST /expenses","PUT /expenses/:id","DELETE /expenses/:id","POST /expenses/ocr"]
+  },
+  {
+    icon:"ti-chart-pie", title:"Analytics", subtitle:"Visualise patterns to understand where money goes",
+    features:[
+      {name:"Monthly trend bar chart",desc:"12-month view with spending line and budget limit overlay"},
+      {name:"Weekly heatmap",desc:"Calendar heatmap — darker cell = higher spending that day"},
+      {name:"Category pie / donut",desc:"Interactive; click a slice to drill into transactions for that category"},
+      {name:"Top merchants table",desc:"Ranked list: merchant, category, total spent, visit count"},
+      {name:"Day-of-week analysis",desc:"Bar chart: which days you spend most — Mon–Sun breakdown"},
+      {name:"Savings rate trend",desc:"Line chart: monthly savings % over time with target line"},
+      {name:"Overspend alerts panel",desc:"Cards for categories that crossed budget limit with delta amount"},
+      {name:"Date range picker",desc:"Custom date range selector; presets: This month, Last 3M, This year"}
+    ],
+    chips:["Recharts / Chart.js","D3 for heatmap","Date-fns for ranges","Memoised data transforms"],
+    apis:["GET /analytics/trend","GET /analytics/weekly","GET /analytics/categories","GET /analytics/merchants"]
+  },
+  {
+    icon:"ti-wallet", title:"Budget planner", subtitle:"Set limits, track overspend, plan savings goals",
+    features:[
+      {name:"Monthly budget setup",desc:"Input total income; AI suggests category-wise split based on past 3 months"},
+      {name:"Category limit sliders",desc:"Drag to set Food, Travel, Shopping, Education limits; totals auto-balance"},
+      {name:"Real-time overspend meter",desc:"Live gauge: if current pace continues, you'll overspend by ₹X"},
+      {name:"AI budget suggestion",desc:"'Based on your history, allocate ₹3,200 to food' — one-tap apply"},
+      {name:"Savings goal creator",desc:"Name a goal, set target amount and deadline; AI calculates monthly savings needed"},
+      {name:"Goal progress cards",desc:"Each active goal shows %, amount saved, projected completion date"},
+      {name:"Spend forecast",desc:"ML predicts end-of-month balance based on current week's pace"},
+      {name:"Budget history",desc:"Month-over-month comparison: last month budget vs actual vs this month"}
+    ],
+    chips:["Range input sliders","Optimistic UI updates","LocalStorage draft save","Animated progress bars"],
+    apis:["GET /budget","POST /budget","POST /budget/generate","GET /goals","POST /goals","PUT /goals/:id"]
+  },
+  {
+    icon:"ti-message-chatbot", title:"AI advisor chatbot", subtitle:"RAG-powered chat grounded in your own financial data",
+    features:[
+      {name:"Conversational chat UI",desc:"Bubbles, timestamps, typing indicator; full conversation history in session"},
+      {name:"Suggestion chips",desc:"Pre-built prompts: 'Where am I overspending?', 'Split my ₹12,000 allowance'"},
+      {name:"Context-aware answers",desc:"LLM receives last 3 months of user's data as RAG context — no hallucination"},
+      {name:"Insight highlight chips",desc:"Bot response includes colored chips: 'Food overspend alert', 'On track'"},
+      {name:"Action cards in chat",desc:"Bot can render an interactive card: 'Create this goal?' with confirm button"},
+      {name:"Voice input (optional)",desc:"Mic button for speech-to-text using Web Speech API"},
+      {name:"Chat history sidebar",desc:"Past conversations stored; user can revisit previous advice sessions"},
+      {name:"Financial term explainer",desc:"Underline jargon in bot replies; tap to see a tooltip definition"}
+    ],
+    chips:["WebSocket or SSE streaming","Markdown renderer for bot","Speech recognition API","Conversation state in Redux"],
+    apis:["POST /chat","GET /chat/history","GET /chat/:id","POST /chat/feedback"]
+  }
+];
+
+function render(idx){
+  const p=pages[idx];
+  document.getElementById('detailCard').innerHTML=`
+    <div class="detail-header">
+      <div class="detail-icon"><i class="ti ${p.icon}" aria-hidden="true"></i></div>
+      <div><div class="detail-title">${p.title}</div><div class="detail-subtitle">${p.subtitle}</div></div>
+    </div>
+    <div class="features-grid">
+      ${p.features.map(f=>`<div class="feature-item"><div class="feature-name"><i class="ti ti-circle-check" style="font-size:12px;color:#639922;margin-right:4px" aria-hidden="true"></i>${f.name}</div><div class="feature-desc">${f.desc}</div></div>`).join('')}
+    </div>
+    <div style="margin-top:14px;display:flex;flex-wrap:wrap;align-items:center;gap:6px">
+      <span style="font-size:11px;color:var(--text-muted);margin-right:2px">Tech:</span>
+      ${p.chips.map(c=>`<span class="comp-chip"><i class="ti ti-code" aria-hidden="true"></i>${c}</span>`).join('')}
+    </div>
+    <div style="margin-top:8px;display:flex;flex-wrap:wrap;align-items:center;gap:6px">
+      <span style="font-size:11px;color:var(--text-muted);margin-right:2px">APIs used:</span>
+      ${p.apis.map(a=>`<span class="api-chip">${a}</span>`).join('')}
+    </div>
+  `;
+}
+
+render(0);
+
+document.getElementById('pageTabs').addEventListener('click',e=>{
+  const tab=e.target.closest('[data-page]');
+  if(!tab)return;
+  document.querySelectorAll('.page-tab').forEach(t=>t.classList.remove('active'));
+  tab.classList.add('active');
+  render(+tab.dataset.page);
+});
+</script>
